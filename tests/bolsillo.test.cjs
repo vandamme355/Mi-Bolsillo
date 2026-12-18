@@ -26,7 +26,7 @@ function app(raw = null) {
     window: {addEventListener() {}},
     localStorage: {getItem: () => raw, setItem: (key, value) => writes.push(value)},
     alert: message => alerts.push(message), confirm: () => true,
-    setInterval() {}, setTimeout() {}, Intl, Date, console,
+    setInterval() {}, setTimeout() {}, clearTimeout() {}, Intl, Date, URL, console,
   });
   const run = code => vm.runInContext(code, context);
   run(script);
@@ -226,4 +226,25 @@ test('el saldo para pagar excluye ingresos futuros y pagos sin descuento', () =>
       {id:'p2',amount:40,date:today(),deduct:false})`);
   const day = Number(a.run('today().slice(-2)'));
   assert.equal(a.run('balanceForMonth(today().slice(0,7))'), day < 31 ? 80 : 580);
+});
+
+test('actualiza desde el mismo sitio sin borrar los registros', async () => {
+  const a = app();
+  a.run(`window.location={href:'https://example.com/Mi-Bolsillo/',replace:url=>window.destination=url};
+    window.fetch=async (url,options)=>{window.cacheMode=options.cache;return {ok:true}};
+    data.incomes.push({id:'i1',name:'Sueldo',amount:100,date:today()})`);
+  await a.run('refreshApp()');
+  assert.match(a.run('window.destination'), /^https:\/\/example\.com\/Mi-Bolsillo\/\?_refresh=/);
+  assert.equal(a.run('window.cacheMode'), 'no-store');
+  assert.equal(a.run('data.incomes.length'), 1);
+});
+
+test('mantiene la app abierta cuando no hay conexión', async () => {
+  const a = app();
+  a.run(`window.location={href:'https://example.com/Mi-Bolsillo/',replace:()=>window.navigated=true};
+    window.fetch=async()=>{throw Error('sin conexión')}`);
+  await a.run('refreshApp()');
+  assert.equal(a.run('window.navigated'), undefined);
+  assert.match(a.element('refreshStatus').textContent, /No se pudo actualizar/);
+  assert.equal(a.element('refreshApp').disabled, false);
 });

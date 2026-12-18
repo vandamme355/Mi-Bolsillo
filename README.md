@@ -8,6 +8,8 @@ Abre `index.html` en un navegador moderno o sirve la carpeta con un servidor HTT
 
 Desde la barra inferior puedes registrar gastos, ingresos y abonos. Los abonos permiten pagos anticipados y parciales hasta el saldo pendiente. La fecha del abono puede ser hoy o una fecha anterior. Las cuotas automáticas vencidas se registran al abrir la aplicación y mientras permanece abierta.
 
+El botón **Actualizar**, debajo de la versión, vuelve a cargar la app desde el sitio. Requiere conexión y conserva los registros del navegador.
+
 Al crear un gasto, elige una forma de pago
 
 - **Cuotas mensuales manuales** crean un calendario. Cada cuota se paga al registrar un abono. Puedes pagar una parte o anticipar varias cuotas.
