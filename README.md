@@ -20,6 +20,8 @@ Puedes cambiar un plan entre manual y automático desde **Editar**. Al activar e
 
 Al abrir la app aparece un aviso si hay cuotas manuales pendientes cuya fecha ya llegó. Incluye atrasos de meses anteriores, pagos parciales y acceso para registrar un abono. El aviso queda disponible en el resumen hasta completar esas cuotas.
 
+El aviso ofrece **Pagar** para la primera cuota pendiente de cada plan cuando el saldo disponible del mes actual alcanza. Al confirmar se registra el abono y se descuenta del saldo. Los ingresos futuros quedan fuera del saldo disponible de hoy. El botón registra el pago en la app y no realiza transferencias bancarias.
+
 En **Respaldo** puedes exportar o importar un archivo JSON. Los datos pertenecen al navegador y al origen desde el que abres la aplicación. Exporta un respaldo antes de cambiar de dispositivo, navegador u origen.
 
 ## Conservar los registros al quitar el icono

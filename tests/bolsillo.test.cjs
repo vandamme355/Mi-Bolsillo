@@ -203,3 +203,27 @@ test('abre el aviso al cargar y lo oculta al completar el pago', () => {
   assert.equal(a.element('manualReminder').hidden, true);
   assert.equal(a.run('manualReminders().length'), 0);
 });
+
+test('ofrece pagar solo cuando el saldo alcanza y descuenta una sola cuota', () => {
+  const a = app();
+  addExpense(a, expense('2020-01-31', 'manualPlan', {total: 300, count: 3}));
+  a.run("data.incomes.push({id:'income1',name:'Sueldo',amount:150,date:today()}); renderManualReminders()");
+  assert.match(a.element('reminderList').innerHTML, /Pagar/);
+  a.run("payManualInstallment('expense1', 1)");
+  assert.equal(a.run('balanceForMonth(today().slice(0,7))'), 50);
+  assert.equal(a.run('data.payments.length'), 1);
+  assert.equal(a.run('data.payments[0].deduct'), true);
+  assert.doesNotMatch(a.element('reminderList').innerHTML, /data-direct-pay/);
+  a.run("payManualInstallment('expense1', 2); payManualInstallment('expense1', 1)");
+  assert.equal(a.run('data.payments.length'), 1);
+});
+
+test('el saldo para pagar excluye ingresos futuros y pagos sin descuento', () => {
+  const a = app();
+  a.run(`data.incomes.push({id:'i1',name:'Sueldo',amount:100,date:today()},
+    {id:'i2',name:'Futuro',amount:500,date:today().slice(0,7)+'-31'});
+    data.payments.push({id:'p1',amount:20,date:today(),deduct:true},
+      {id:'p2',amount:40,date:today(),deduct:false})`);
+  const day = Number(a.run('today().slice(-2)'));
+  assert.equal(a.run('balanceForMonth(today().slice(0,7))'), day < 31 ? 80 : 580);
+});
