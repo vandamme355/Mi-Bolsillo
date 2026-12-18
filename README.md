@@ -10,6 +10,8 @@ Desde la barra inferior puedes registrar gastos, ingresos y abonos. Los abonos p
 
 El botón **Actualizar**, debajo de la versión, vuelve a cargar la app desde el sitio. Requiere conexión y conserva los registros del navegador.
 
+En el resumen, **Ocultar compras en cuotas** contrae el apartado completo. El botón **Mostrar compras en cuotas** lo recupera. La preferencia se guarda en el dispositivo y los avisos y pagos siguen funcionando.
+
 Al crear un gasto, elige una forma de pago
 
 - **Cuotas mensuales manuales** crean un calendario. Cada cuota se paga al registrar un abono. Puedes pagar una parte o anticipar varias cuotas.

@@ -6,12 +6,13 @@ const vm = require('node:vm');
 const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
-function app(raw = null) {
+function app(raw = null, preferences = {}) {
   const elements = new Map(), alerts = [], writes = [], shown = [];
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       value: id === 'filter' ? 'all' : '', checked: false, hidden: false, disabled: false,
-      options: [],
+      options: [], attributes: {},
+      setAttribute(name, value) { this.attributes[name] = value; },
       classList: {toggle() {}}, open: false,
       showModal() { this.open = true; shown.push(id); },
       close() { this.open = false; },
@@ -24,13 +25,19 @@ function app(raw = null) {
       querySelector: () => [...elements.values()].find(e => e.open) || null,
     },
     window: {addEventListener() {}},
-    localStorage: {getItem: () => raw, setItem: (key, value) => writes.push(value)},
+    localStorage: {
+      getItem: key => key === 'mi-bolsillo-data-v1' ? raw : preferences[key] ?? null,
+      setItem: (key, value) => {
+        if (key === 'mi-bolsillo-data-v1') writes.push(value);
+        else preferences[key] = value;
+      },
+    },
     alert: message => alerts.push(message), confirm: () => true,
     setInterval() {}, setTimeout() {}, clearTimeout() {}, Intl, Date, URL, console,
   });
   const run = code => vm.runInContext(code, context);
   run(script);
-  return {element, run, alerts, writes, shown};
+  return {element, run, alerts, writes, shown, preferences};
 }
 
 function expense(date, mode = 'manual', extra = {}) {
@@ -276,4 +283,20 @@ test('impide que el monto ya pagado más los abonos supere el total', () => {
   a.element('expenseForm').onsubmit({preventDefault() {}});
   assert.equal(a.run('remaining(data.expenses[0])'), 400);
   assert.equal(a.run('validate(data)'), true);
+});
+
+test('oculta y muestra el apartado de cuotas y recuerda la preferencia', () => {
+  const a = app();
+  addExpense(a, expense('2020-01-31', 'manualPlan', {total: 300, count: 3}));
+  assert.equal(a.element('installmentSection').hidden, false);
+  a.element('togglePlans').onclick();
+  assert.equal(a.element('installmentSection').hidden, true);
+  assert.equal(a.element('togglePlans').attributes['aria-expanded'], 'false');
+  assert.match(a.element('togglePlans').textContent, /Mostrar/);
+  assert.equal(a.run('manualReminders().length'), 1);
+  const reopened = app(null, a.preferences);
+  assert.equal(reopened.element('installmentSection').hidden, true);
+  reopened.element('togglePlans').onclick();
+  assert.equal(reopened.element('installmentSection').hidden, false);
+  assert.equal(reopened.element('togglePlans').attributes['aria-expanded'], 'true');
 });
