@@ -16,6 +16,8 @@ Al crear un gasto, elige una forma de pago
 - **Cuotas mensuales automáticas** registran los pagos vencidos en el historial y descuentan el saldo si activaste esa opción. Son registros internos de la app y no realizan transferencias bancarias.
 - **Abonos libres** permiten pagar una deuda sin calendario de cuotas.
 
+En abonos libres, **Monto ya pagado** registra lo cancelado antes de ingresar la deuda. Se resta del monto total para calcular lo pendiente y no vuelve a descontarse del saldo mensual.
+
 En ambos planes puedes indicar cuántas cuotas ya estaban pagadas al registrar la compra. La fecha indicada corresponde a la próxima cuota pendiente cuando ya hay cuotas pagadas.
 
 Puedes cambiar un plan entre manual y automático desde **Editar**. Al activar el modo automático, la app solicita confirmación porque también puede registrar cuotas vencidas de meses anteriores.

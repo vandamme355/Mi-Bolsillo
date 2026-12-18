@@ -248,3 +248,32 @@ test('mantiene la app abierta cuando no hay conexión', async () => {
   assert.match(a.element('refreshStatus').textContent, /No se pudo actualizar/);
   assert.equal(a.element('refreshApp').disabled, false);
 });
+
+test('registra lo ya pagado en una deuda libre sin descontarlo otra vez', () => {
+  const a = app();
+  for (const [id, value] of Object.entries({
+    name: 'Auto', total: '1000', date: '2020-01-01', mode: 'manual', initialPaid: '400',
+  })) a.element(id).value = value;
+  a.element('deduct').checked = true;
+  a.element('expenseForm').onsubmit({preventDefault() {}});
+  assert.equal(a.run('paid(data.expenses[0])'), 400);
+  assert.equal(a.run('remaining(data.expenses[0])'), 600);
+  assert.equal(a.run('data.payments.length'), 0);
+  assert.equal(a.run('validate(data)'), true);
+  assert.equal(app(a.writes.at(-1)).run('remaining(data.expenses[0])'), 600);
+});
+
+test('impide que el monto ya pagado más los abonos supere el total', () => {
+  const a = app();
+  addExpense(a, expense('2020-01-01', 'manual', {total: 1000, initialPaid: 400}));
+  submitPayment(a, 100, a.run('today()'));
+  a.run('openExpense(data.expenses[0])');
+  a.element('initialPaid').value = '950';
+  a.element('expenseForm').onsubmit({preventDefault() {}});
+  assert.equal(a.run('data.expenses[0].initialPaid'), 400);
+  assert.equal(a.run('remaining(data.expenses[0])'), 500);
+  a.element('initialPaid').value = '500';
+  a.element('expenseForm').onsubmit({preventDefault() {}});
+  assert.equal(a.run('remaining(data.expenses[0])'), 400);
+  assert.equal(a.run('validate(data)'), true);
+});
