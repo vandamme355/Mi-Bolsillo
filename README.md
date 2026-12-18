@@ -22,12 +22,20 @@ Al abrir la app aparece un aviso si hay cuotas manuales pendientes cuya fecha ya
 
 En **Respaldo** puedes exportar o importar un archivo JSON. Los datos pertenecen al navegador y al origen desde el que abres la aplicación. Exporta un respaldo antes de cambiar de dispositivo, navegador u origen.
 
+## Conservar los registros al quitar el icono
+
+El sistema operativo puede borrar el almacenamiento de una app web al eliminarla. En iPhone, la app de inicio tiene almacenamiento separado de Safari. Para conservar los registros, abre **Respaldo → Guardar copia en Archivos / compartir** y guarda el JSON en una carpeta externa. Después de reinstalar, usa **Importar respaldo** para recuperar los datos.
+
+En navegadores compatibles puedes usar **Vincular archivo automático**. La app actualizará el archivo elegido al guardar cambios mientras tenga permiso. Si el navegador olvida el permiso o el vínculo, vuelve a autorizarlo o importa el archivo manualmente. El respaldo externo permanece en la ubicación que elegiste. En iPhone normalmente tendrás que guardar una nueva copia manualmente después de cambios importantes.
+
+La app solicita almacenamiento persistente cuando abres Respaldo, si el navegador lo admite. Esa solicitud no garantiza conservar datos al desinstalar o borrar datos del sitio. No hay sincronización automática entre dispositivos.
+
 ## Pruebas
 
 Con Node.js 18 o posterior, ejecuta:
 
 ```sh
-node --test tests/bolsillo.test.cjs
+node --test tests/*.test.cjs
 ```
 
 Las pruebas verifican abonos, cuotas manuales y automáticas, fechas, respaldos y recuperación del almacenamiento. No se requieren dependencias externas.
