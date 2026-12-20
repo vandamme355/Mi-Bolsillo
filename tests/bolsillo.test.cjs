@@ -307,7 +307,9 @@ test('cada compra en cuotas tiene su separador visible', () => {
   addExpense(a, expense('2099-02-01', 'auto', {id: 'expense2', total: 400, count: 4}));
   a.run('renderPlans()');
   assert.equal((a.element('plans').innerHTML.match(/class="item planItem"/g) || []).length, 2);
-  assert.match(html, /\.planItem\+\.planItem\{border-top:2px solid/);
+  assert.ok(html.includes('.item.planItem,.item.planItem:last-child{display:grid;'));
+  assert.ok(html.includes('border:2px solid #608991'));
+  assert.match(a.element('plans').innerHTML, /class="row planActions"/);
 });
 
 test('paga la próxima cuota solo si alcanza el saldo', () => {
@@ -336,14 +338,15 @@ test('eliminar queda disponible dentro de editar', () => {
   assert.equal(a.element('deleteExpense').dataset.id, 'expense1');
 });
 
-test('Gastos registrados destaca los créditos y permite pagar desde cada tarjeta', () => {
+test('el diseño destacado y Pagar cuota están en Compras en cuotas', () => {
   const a = app();
   addExpense(a, expense('2099-01-01', 'manualPlan', {total: 300, count: 3}));
   addExpense(a, expense('2099-02-01', 'cash', {id: 'expense2', total: 100}));
   a.run('render()');
   const list = a.element('expenses').innerHTML;
-  assert.equal((list.match(/class="item expensePlan"/g) || []).length, 1);
-  assert.match(list, /data-action="payInstallment" data-id="expense1" data-due="2099-01-01">Pagar cuota/);
-  assert.doesNotMatch(list, /data-action="payInstallment" data-id="expense2"/);
-  assert.match(html, /\.item\.expensePlan,\.item\.expensePlan:last-child\{border:2px solid/);
+  assert.equal((list.match(/class="item expenseItem"/g) || []).length, 2);
+  assert.doesNotMatch(list, /payInstallment/);
+  assert.match(a.element('plans').innerHTML, /data-action="payInstallment" data-id="expense1" data-due="2099-01-01">Pagar cuota/);
+  assert.ok(html.includes('.item.expenseItem+.item.expenseItem{border-top:2px solid'));
+  assert.ok(html.includes('.planActions{display:flex;flex-direction:column;'));
 });
