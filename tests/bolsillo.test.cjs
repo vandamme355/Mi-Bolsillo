@@ -11,7 +11,7 @@ function app(raw = null, preferences = {}) {
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       value: id === 'filter' ? 'all' : '', checked: false, hidden: false, disabled: false,
-      options: [], attributes: {},
+      options: [], attributes: {}, dataset: {},
       setAttribute(name, value) { this.attributes[name] = value; },
       classList: {toggle() {}}, open: false,
       showModal() { this.open = true; shown.push(id); },
@@ -308,4 +308,30 @@ test('cada compra en cuotas tiene su separador visible', () => {
   a.run('renderPlans()');
   assert.equal((a.element('plans').innerHTML.match(/class="item planItem"/g) || []).length, 2);
   assert.match(html, /\.planItem\+\.planItem\{border-top:2px solid/);
+});
+
+test('paga la próxima cuota solo si alcanza el saldo', () => {
+  const a = app();
+  addExpense(a, expense('2099-01-01', 'manualPlan', {total: 300, count: 3}));
+  a.run('renderPlans()');
+  assert.match(a.element('plans').innerHTML, /Pagar cuota/);
+  assert.doesNotMatch(a.element('plans').innerHTML, />Eliminar</);
+  a.run("payNextInstallment('expense1','2099-01-01')");
+  assert.equal(a.run('data.payments.length'), 0);
+  assert.match(a.alerts.at(-1), /saldo insuficiente/);
+  a.run("data.incomes.push({id:'i1',name:'Sueldo',amount:150,date:today()}); payNextInstallment('expense1','2099-01-01')");
+  assert.equal(a.run('data.payments.length'), 1);
+  assert.equal(a.run('balanceForMonth(today().slice(0,7))'), 50);
+  a.run("payNextInstallment('expense1','2099-01-01')");
+  assert.equal(a.run('data.payments.length'), 1);
+});
+
+test('eliminar queda disponible dentro de editar', () => {
+  const a = app();
+  a.run('openExpense()');
+  assert.equal(a.element('deleteExpense').hidden, true);
+  addExpense(a, expense('2020-01-01', 'manual'));
+  a.run('openExpense(data.expenses[0])');
+  assert.equal(a.element('deleteExpense').hidden, false);
+  assert.equal(a.element('deleteExpense').dataset.id, 'expense1');
 });
