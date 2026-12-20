@@ -300,3 +300,12 @@ test('oculta y muestra el apartado de cuotas y recuerda la preferencia', () => {
   assert.equal(reopened.element('installmentSection').hidden, false);
   assert.equal(reopened.element('togglePlans').attributes['aria-expanded'], 'true');
 });
+
+test('cada compra en cuotas tiene su separador visible', () => {
+  const a = app();
+  addExpense(a, expense('2099-01-01', 'manualPlan', {total: 300, count: 3}));
+  addExpense(a, expense('2099-02-01', 'auto', {id: 'expense2', total: 400, count: 4}));
+  a.run('renderPlans()');
+  assert.equal((a.element('plans').innerHTML.match(/class="item planItem"/g) || []).length, 2);
+  assert.match(html, /\.planItem\+\.planItem\{border-top:2px solid/);
+});
