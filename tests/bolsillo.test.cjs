@@ -335,3 +335,15 @@ test('eliminar queda disponible dentro de editar', () => {
   assert.equal(a.element('deleteExpense').hidden, false);
   assert.equal(a.element('deleteExpense').dataset.id, 'expense1');
 });
+
+test('Gastos registrados destaca los créditos y permite pagar desde cada tarjeta', () => {
+  const a = app();
+  addExpense(a, expense('2099-01-01', 'manualPlan', {total: 300, count: 3}));
+  addExpense(a, expense('2099-02-01', 'cash', {id: 'expense2', total: 100}));
+  a.run('render()');
+  const list = a.element('expenses').innerHTML;
+  assert.equal((list.match(/class="item expensePlan"/g) || []).length, 1);
+  assert.match(list, /data-action="payInstallment" data-id="expense1" data-due="2099-01-01">Pagar cuota/);
+  assert.doesNotMatch(list, /data-action="payInstallment" data-id="expense2"/);
+  assert.match(html, /\.item\.expensePlan,\.item\.expensePlan:last-child\{border:2px solid/);
+});
